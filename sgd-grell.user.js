@@ -1,10 +1,10 @@
 // ==UserScript==
 // @name         Mejoras Informática GRELL - SGD
 // @namespace    grell/informatica/sgd
-// @version      1.7.1
-// @description  Mejoras funcionales del SGD GRELL
-// @author       Oficina de Cómputo - GRELL (Angel Mendoza)
+// @version      1.7.2
+// @description  SGD MEJORAS - GRELL
 // @match        https://sgdgrll.regionlalibertad.gob.pe/sgd/*
+// @match        https://sgd.regionlalibertad.gob.pe/sgd/*
 // @run-at       document-idle
 // @require      https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js
 // @homepageURL  https://github.com/amendozacuv2/sgd-grell-funcionesextras
@@ -12,7 +12,6 @@
 // @downloadURL  https://raw.githubusercontent.com/amendozacuv2/sgd-grell-funcionesextras/main/sgd-grell.user.js
 // @grant        none
 // ==/UserScript==
-
 
 
 // FUNCIÓN PARA CEBRA, TABLA, ALINEACIÓN
@@ -522,6 +521,148 @@
     actualizar();
 })();
 
+// FUNCIÓN: BLOQUE SUPERIOR FIJO Y ALTURA DINÁMICA DE TABLAS
+(() => {
+    'use strict';
+
+    const MODULOS = '#divTablaRecepDocumenAdm, #divTablaEmiDocumenAdm';
+    const SELECTOR = ':is(' + MODULOS + ') .dataTables_scrollBody';
+    const MARGEN_INFERIOR = 2;
+    const raiz = document.documentElement;
+
+    // Establecer una altura estable y eliminar el pie de página.
+    const style = document.createElement('style');
+    style.textContent = `
+        html:has(body.sgd-fijo),
+        body.sgd-fijo {
+            overflow: hidden !important;
+        }
+
+        #bottomPanel {
+            display: none !important;
+        }
+
+        body.sgd-fijo ${SELECTOR} {
+            height: var(--sgd-altura-tabla, 470px) !important;
+            max-height: none !important;
+            box-sizing: border-box !important;
+            overflow-y: auto !important;
+        }
+    `;
+    document.head.appendChild(style);
+
+    let tablaActual = null;
+    let pendiente = false;
+    let observados = new Set();
+
+    const resizeObserver = new ResizeObserver(actualizar);
+
+    // Eliminar alturas en línea que impidan aplicar nuestra configuración.
+    function limpiarAltura() {
+        if (tablaActual?.style.getPropertyPriority('height') === 'important') {
+            tablaActual.style.removeProperty('height');
+        }
+    }
+
+    // Vigilar exclusivamente la altura en línea de la tabla activa.
+    const styleObserver = new MutationObserver(limpiarAltura);
+
+    // Observar cambios de dimensiones en encabezados y controles.
+    function observarControles(tabla) {
+        const elementos = new Set(tabla
+            ? tabla.closest(MODULOS).querySelectorAll(
+                '.dataTables_scrollHead, .dataTables_info, .dataTables_paginate, .dataTables_scrollFoot, .alert'
+            )
+            : []);
+
+        for (const elemento of observados) {
+            if (!elementos.has(elemento)) resizeObserver.unobserve(elemento);
+        }
+
+        for (const elemento of elementos) {
+            if (!observados.has(elemento)) resizeObserver.observe(elemento);
+        }
+
+        observados = elementos;
+    }
+
+    // Calcular la altura utilizando el espacio real del panel completo.
+    function ajustar() {
+        const tabla = [...document.querySelectorAll(SELECTOR)]
+            .find(el => el.getClientRects().length > 0) || null;
+
+        document.body.classList.toggle('sgd-fijo', Boolean(tabla));
+
+        if (tablaActual !== tabla) {
+            styleObserver.disconnect();
+            tablaActual = tabla;
+
+            if (tablaActual) {
+                styleObserver.observe(tablaActual, {
+                    attributes: true,
+                    attributeFilter: ['style']
+                });
+            }
+        }
+
+        observarControles(tablaActual);
+
+        if (!tablaActual) return;
+
+        limpiarAltura();
+
+        const panel = tablaActual.closest('.ui-panel')
+            || tablaActual.closest(MODULOS);
+
+        const rectTabla = tablaActual.getBoundingClientRect();
+        const rectPanel = panel.getBoundingClientRect();
+
+        // Reservar el espacio real del contador, alertas, bordes y márgenes.
+        const espacioInferior = Math.max(0, rectPanel.bottom - rectTabla.bottom);
+
+        const altura = Math.max(100, Math.floor(
+            window.innerHeight - rectTabla.top
+            - espacioInferior - MARGEN_INFERIOR
+        )) + 'px';
+
+        // Modificar únicamente cuando exista una diferencia real.
+        if (raiz.style.getPropertyValue('--sgd-altura-tabla') !== altura) {
+            raiz.style.setProperty('--sgd-altura-tabla', altura);
+        }
+    }
+
+    // Agrupar actualizaciones para evitar recálculos innecesarios.
+    function actualizar() {
+        if (pendiente) return;
+        pendiente = true;
+
+        requestAnimationFrame(() => {
+            pendiente = false;
+            ajustar();
+        });
+    }
+
+    // Detectar cambios de vista, consultas y eliminación de alertas.
+    new MutationObserver(cambios => {
+        if (!tablaActual || !tablaActual.isConnected ||
+            cambios.some(cambio => !tablaActual.contains(cambio.target))) {
+            actualizar();
+        }
+    }).observe(document.body, {
+        childList: true,
+        subtree: true
+    });
+
+    window.addEventListener('resize', actualizar);
+    document.addEventListener('click', actualizar);
+
+    actualizar();
+})();
+
+
+
+
+
 // FUNCIÓN: EXTRAS Y MEJORAS DEL SGD GRELL
 (() => {
     'use strict';
@@ -540,7 +681,9 @@
         'Visualización completa del texto, sin recortes.',
         'Mejor distribución y alineación automática de columnas.',
         'Filas con colores alternados para facilitar la lectura.',
-        'Eliminación de ventanas emergentes que dificultaban la visualización.'
+        'Eliminación de ventanas emergentes que dificultaban la visualización.',
+        'Compatibilidad con ambos dominios del Sistema de Gestión Documental.',
+        'Ocultamiento del panel informativo inferior para mejorar la presentación visual.'
     ];
 
     // Estilos exclusivos de la cabecera y el modal.
@@ -718,4 +861,3 @@
 
     agregarBoton();
 })();
-
