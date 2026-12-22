@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Mejoras Informática GRELL - SGD
 // @namespace    grell/informatica/sgd
-// @version      1.7.3
+// @version      1.7.4
 // @description  SGD MEJORAS - GRELL
 // @match        https://sgdgrll.regionlalibertad.gob.pe/sgd/*
 // @match        https://sgd.regionlalibertad.gob.pe/sgd/*
