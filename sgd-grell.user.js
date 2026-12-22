@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Mejoras Informática GRELL - SGD
 // @namespace    grell/informatica/sgd
-// @version      1.7.2
+// @version      1.7.3
 // @description  SGD MEJORAS - GRELL
 // @match        https://sgdgrll.regionlalibertad.gob.pe/sgd/*
 // @match        https://sgd.regionlalibertad.gob.pe/sgd/*
@@ -659,7 +659,164 @@
     actualizar();
 })();
 
+// FUNCIÓN: VERIFICADOR AUTOMÁTICO DE ACTUALIZACIONES
+(() => {
+    'use strict';
 
+    const VERSION = GM_info.script.version;
+    const URL = 'https://raw.githubusercontent.com/amendozacuv2/sgd-grell-funcionesextras/main/sgd-grell.user.js';
+    const INTERVALO = 5 * 60 * 1000;
+    const ID_AVISO = 'sgd-aviso-actualizacion';
+
+    let consultando = false;
+    let versionNotificada = null;
+
+    // Estilos exclusivos de la notificación.
+    const style = document.createElement('style');
+    style.textContent = `
+        #${ID_AVISO} {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 350px;
+            max-width: calc(100vw - 40px);
+            padding: 16px;
+            background: #ffffff;
+            border: 1px solid #337ab7;
+            border-left: 4px solid #337ab7;
+            border-radius: 5px;
+            box-shadow: 0 4px 15px rgba(0,0,0,.18);
+            z-index: 999999;
+            color: #333;
+            text-align: left;
+            box-sizing: border-box;
+        }
+
+        #${ID_AVISO} .sgd-update-titulo {
+            font-size: 15px;
+            font-weight: bold;
+            color: #337ab7;
+            margin-bottom: 10px;
+        }
+
+        #${ID_AVISO} p {
+            margin: 8px 0;
+            font-size: 13px;
+        }
+
+        #${ID_AVISO} .sgd-update-acciones {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-top: 15px;
+        }
+    `;
+
+    document.head.appendChild(style);
+
+    // Comparar versiones numéricas.
+    function esNuevaVersion(remota, local) {
+        const a = remota.split('.').map(Number);
+        const b = local.split('.').map(Number);
+
+        for (let i = 0; i < Math.max(a.length, b.length); i++) {
+            const diferencia = (a[i] || 0) - (b[i] || 0);
+
+            if (diferencia !== 0) return diferencia > 0;
+        }
+
+        return false;
+    }
+
+    // Mostrar una notificación por cada nueva versión.
+    function mostrarAviso(version) {
+        if (versionNotificada === version) return;
+
+        document.getElementById(ID_AVISO)?.remove();
+        versionNotificada = version;
+
+        const aviso = document.createElement('div');
+        aviso.id = ID_AVISO;
+        aviso.setAttribute('role', 'status');
+
+        aviso.innerHTML = `
+            <div class="sgd-update-titulo">
+                <span class="glyphicon glyphicon-download-alt"></span>
+                Actualización disponible
+            </div>
+
+            <p>Existe una nueva versión de las funciones extras del SGD GRELL.</p>
+
+            <p>
+                Versión instalada: <strong>v${VERSION}</strong><br>
+                Nueva versión: <strong>v${version}</strong>
+            </p>
+
+            <div class="sgd-update-acciones">
+                <button type="button" class="btn btn-default btn-sm">
+                    Más tarde
+                </button>
+
+                <a href="${URL}"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   class="btn btn-primary btn-sm">
+                    <span class="glyphicon glyphicon-refresh"></span>
+                    Actualizar
+                </a>
+            </div>
+        `;
+
+        aviso.querySelector('button').addEventListener('click', () => {
+            aviso.remove();
+        });
+
+        document.body.appendChild(aviso);
+    }
+
+    // Consultar directamente el repositorio público.
+    async function verificar() {
+        if (consultando || document.hidden) return;
+
+        consultando = true;
+
+        try {
+            const respuesta = await fetch(URL, {
+                method: 'GET',
+                cache: 'no-store',
+                credentials: 'omit',
+                referrerPolicy: 'no-referrer',
+                signal: AbortSignal.timeout(10000)
+            });
+
+            if (!respuesta.ok) return;
+
+            const contenido = await respuesta.text();
+
+            const version = contenido.match(
+                /^\/\/\s*@version\s+(\d+(?:\.\d+)*)\s*$/m
+            )?.[1];
+
+            if (version && esNuevaVersion(version, VERSION)) {
+                mostrarAviso(version);
+            }
+
+        } catch (error) {
+            console.debug('[SGD GRELL] No se pudo verificar la actualización:', error.message);
+        } finally {
+            consultando = false;
+        }
+    }
+
+    // Verificación inicial y periódica.
+    verificar();
+    setInterval(verificar, INTERVALO);
+
+    // Verificar al regresar a la pestaña.
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) verificar();
+    });
+})();
 
 
 
@@ -683,7 +840,8 @@
         'Filas con colores alternados para facilitar la lectura.',
         'Eliminación de ventanas emergentes que dificultaban la visualización.',
         'Compatibilidad con ambos dominios del Sistema de Gestión Documental.',
-        'Ocultamiento del panel informativo inferior para mejorar la presentación visual.'
+        'Ocultamiento del panel informativo inferior para mejorar la presentación visual.',
+        'Actualizaciones automáticas.'
     ];
 
     // Estilos exclusivos de la cabecera y el modal.
