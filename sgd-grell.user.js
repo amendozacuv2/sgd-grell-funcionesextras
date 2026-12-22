@@ -1,5 +1,7 @@
 // ==UserScript==
 // @name         Mejoras Informática GRELL - SGD
+// @author       Angel Mendoza - Oficina de Cómputo GRELL
+// @description  Mejoras visuales y funcionales para optimizar la gestión documental y la experiencia de usuario del SGD GRELL.
 // @namespace    grell/informatica/sgd
 // @version      1.7.4
 // @description  SGD MEJORAS - GRELL
