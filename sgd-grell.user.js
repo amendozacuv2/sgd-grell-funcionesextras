@@ -1,17 +1,18 @@
 // ==UserScript==
 // @name         Mejoras Informática GRELL - SGD
 // @namespace    grell/informatica/sgd
-// @version      1.7.0
+// @version      1.7.1
 // @description  Mejoras funcionales del SGD GRELL
 // @author       Oficina de Cómputo - GRELL (Angel Mendoza)
 // @match        https://sgdgrll.regionlalibertad.gob.pe/sgd/*
 // @run-at       document-idle
 // @require      https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js
-// @homepageURL  https://github.com/amendozacuv2/sgd-grell-mejoras
-// @updateURL    https://raw.githubusercontent.com/amendozacuv2/sgd-grell-mejoras/main/sgd-grell.user.js
-// @downloadURL  https://raw.githubusercontent.com/amendozacuv2/sgd-grell-mejoras/main/sgd-grell.user.js
+// @homepageURL  https://github.com/amendozacuv2/sgd-grell-funcionesextras
+// @updateURL    https://raw.githubusercontent.com/amendozacuv2/sgd-grell-funcionesextras/main/sgd-grell.user.js
+// @downloadURL  https://raw.githubusercontent.com/amendozacuv2/sgd-grell-funcionesextras/main/sgd-grell.user.js
 // @grant        none
 // ==/UserScript==
+
 
 
 // FUNCIÓN PARA CEBRA, TABLA, ALINEACIÓN
