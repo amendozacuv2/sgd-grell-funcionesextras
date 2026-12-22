@@ -4,7 +4,6 @@
 // @description  Mejoras visuales y funcionales para optimizar la gestión documental y la experiencia de usuario del SGD GRELL.
 // @namespace    grell/informatica/sgd
 // @version      1.7.5
-// @description  SGD MEJORAS - GRELL
 // @match        https://sgdgrll.regionlalibertad.gob.pe/sgd/*
 // @match        https://sgd.regionlalibertad.gob.pe/sgd/*
 // @run-at       document-idle
