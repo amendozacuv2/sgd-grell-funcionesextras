@@ -3,7 +3,7 @@
 // @author       Angel Mendoza - Oficina de Cómputo GRELL
 // @description  Mejoras visuales y funcionales para optimizar la gestión documental y la experiencia de usuario del SGD GRELL.
 // @namespace    grell/informatica/sgd
-// @version      1.7.5
+// @version      1.7.6
 // @match        https://sgdgrll.regionlalibertad.gob.pe/sgd/*
 // @match        https://sgd.regionlalibertad.gob.pe/sgd/*
 // @run-at       document-idle
@@ -335,7 +335,12 @@
                 boton.type = 'button';
                 boton.className = seguimiento.className;
                 boton.title = 'Exportar documentos recepcionados a Excel';
-                boton.innerHTML = '<span class="glyphicon glyphicon-export"></span> Exportar';
+                boton.innerHTML = `
+    <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em"
+         viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zm0 2 4 4h-4zM8 11h2l2 3 2-3h2l-3 4.5 3 4.5h-2l-2-3-2 3H8l3-4.5z"/>
+    </svg> Descargar listado
+`;
 
                 boton.addEventListener('click', evento => {
                     evento.preventDefault();
@@ -343,7 +348,20 @@
                     exportarExcel();
                 });
 
-                seguimiento.insertAdjacentElement('afterend', boton);
+                // Ubicar el botón Exportar al extremo derecho de la barra original.
+                const barra = seguimiento.closest('fieldset');
+
+                if (!barra) return;
+
+                barra.style.setProperty('display', 'flex', 'important');
+                barra.style.setProperty('align-items', 'center', 'important');
+
+                boton.style.setProperty('float', 'none', 'important');
+                boton.style.setProperty('margin-left', 'auto', 'important');
+                boton.style.setProperty('flex-shrink', '0', 'important');
+
+                barra.appendChild(boton);
+
                 return;
             }
 
@@ -483,7 +501,12 @@
                 boton.type = 'button';
                 boton.className = seguimiento.className;
                 boton.title = 'Exportar documentos emitidos a Excel';
-                boton.innerHTML = '<span class="glyphicon glyphicon-export" aria-hidden="true"></span> Exportar';
+                boton.innerHTML = `
+    <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em"
+         viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zm0 2 4 4h-4zM8 11h2l2 3 2-3h2l-3 4.5 3 4.5h-2l-2-3-2 3H8l3-4.5z"/>
+    </svg> Descargar listado
+`;
 
                 boton.addEventListener('click', evento => {
                     evento.preventDefault();
@@ -491,7 +514,20 @@
                     exportarExcel();
                 });
 
-                seguimiento.insertAdjacentElement('afterend', boton);
+                // Ubicar el botón Exportar al extremo derecho de la barra original.
+                const barra = seguimiento.closest('fieldset');
+
+                if (!barra) return;
+
+                barra.style.setProperty('display', 'flex', 'important');
+                barra.style.setProperty('align-items', 'center', 'important');
+
+                boton.style.setProperty('float', 'none', 'important');
+                boton.style.setProperty('margin-left', 'auto', 'important');
+                boton.style.setProperty('flex-shrink', '0', 'important');
+
+                barra.appendChild(boton);
+
                 return;
             }
 
